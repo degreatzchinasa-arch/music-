@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Cozy MD Vinyl — Kawaii Scrapbook Player</title>
+  <meta name="description" content="A bright, pastel, scrapbook-style mobile vinyl music player inspired by MD Vinyl with draggable kawaii stickers, Polaroid frames, and YouTube Music support." />
+  <meta name="theme-color" content="#f9b8d7" id="themeColorMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MD Vinyl" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./bright-vinyl.png" />
+  <link rel="apple-touch-icon" href="./bright-vinyl.png" />
+
+  <!-- Cute Rounded Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@500;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body data-theme="pink">
+  <!-- Main Mobile Portrait Canvas (360x800 friendly, responsive) -->
+  <div class="app-shell" id="appShell">
+
+    <!-- Dynamic Pastel Background Layer -->
+    <div class="pastel-bg" id="pastelBg" aria-hidden="true"></div>
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <!-- Subtle Floating Ambient Sparkles (toggled by handheld widget) -->
+    <div class="vibe-layer" id="vibeLayer" aria-hidden="true"></div>
+
+    <!-- Draggable Stickers Overlay Layer -->
+    <div class="sticker-layer" id="stickerLayer" aria-label="Placed kawaii stickers"></div>
+
+    <!-- Hidden YouTube IFrame Player Container -->
+    <div class="yt-hidden-wrap" aria-hidden="true">
+      <div id="ytPlayer"></div>
+    </div>
+
+    <!-- Hidden Local Audio Element -->
+    <audio id="localAudio" preload="metadata" playsinline></audio>
+
+    <!-- Hidden File Inputs -->
+    <input type="file" id="polaroidFileInput" accept="image/*" hidden />
+    <input type="file" id="stickerFileInput" accept="image/png,image/webp,image/gif,image/*" hidden />
+    <input type="file" id="audioFileInput" accept=".mp3,.m4a,.wav,.ogg,audio/*" hidden />
+
+    <!-- Main Scrollable Viewport -->
+    <main class="main-viewport" id="mainViewport">
+
+      <!-- ================= VIEW 1: SCRAPBOOK PLAYER ================= -->
+      <section class="view view-player active" id="viewPlayer" aria-label="Vinyl music player">
+
+        <!-- Compact Top Header Row: App Wordmark + Status Pill -->
+        <header class="top-bar">
+          <div class="brand-badge">
+            <span class="brand-dot"></span>
+            <span class="brand-name">cozy vinyl</span>
+          </div>
+
+          <!-- Aesthetic Dark-Tinted Frosted Status Pill (Clock & Battery) -->
+          <div class="status-pill" id="statusPill" title="Live time & battery">
+            <span class="status-time" id="statusTime">10:45</span>
+            <span class="status-sep">·</span>
+            <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+              <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+              <circle cx="12" cy="20" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            <svg class="status-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+            <span class="status-battery" id="statusBattery">100%</span>
+          </div>
+        </header>
+
+        <!-- 1. TOP VINYL MUSIC PLAYER ZONE -->
+        <section class="player-stage" id="playerStage" aria-label="Now playing turntable">
+
+          <!-- Left: Square Album Sleeve + Song Title + Minimal Controls -->
+          <div class="sleeve-column">
+            <div class="album-sleeve" id="albumSleeve" role="button" tabindex="0" aria-label="Open sleeve shelf or toggle play">
+              <img id="sleeveArt" src="" alt="Album artwork" class="sleeve-art" />
+              <div class="sleeve-gloss" aria-hidden="true"></div>
+            </div>
+
+            <div class="track-meta">
+              <h1 class="track-title" id="trackTitle">Sunday Strawberry Tea</h1>
+              <p class="track-sub" id="trackSub">cozy starter mix</p>
+            </div>
+
+            <div class="mini-controls" role="group" aria-label="Playback controls">
+              <button class="ctrl-btn" id="btnPrev" type="button" aria-label="Previous track" title="Previous">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z" />
+                </svg>
+              </button>
+              <button class="ctrl-btn ctrl-play" id="btnPlayPause" type="button" aria-label="Play or pause" title="Play / Pause">
+                <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" />
+                </svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="5" width="4.5" height="14" rx="1.4" />
+                  <rect x="13.5" y="5" width="4.5" height="14" rx="1.4" />
+                </svg>
+              </button>
+              <button class="ctrl-btn" id="btnNext" type="button" aria-label="Next track" title="Next">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M16 18h2V6h-2v12zm-10.5 0l8.5-6-8.5-6v12z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Spinning Custom Vinyl Disc PNG + Center Label Art + Tonearm -->
+          <div class="turntable-right">
+            <div class="vinyl-platter" id="vinylPlatter" role="button" tabindex="0" aria-label="Tap vinyl to play or pause">
+              <div class="vinyl-shadow" aria-hidden="true"></div>
+              <div class="vinyl-spinner" id="vinylSpinner">
+                <img id="vinylDiscImg" src="./vinyl-pink.png" alt="Spinning vinyl record" class="vinyl-disc-img" draggable="false" />
+                <div class="vinyl-label-ring" id="vinylLabelRing">
+                  <img id="vinylLabelArt" src="" alt="" class="vinyl-label-art" draggable="false" />
+                  <span class="vinyl-spindle" aria-hidden="true"></span>
+                </div>
+              </div>
+              <div class="vinyl-sheen" aria-hidden="true"></div>
+            </div>
+
+            <!-- Interactive Tonearm anchored at its top pivot -->
+            <div class="tonearm-wrap" id="tonearmWrap" role="slider" tabindex="0" aria-label="Tonearm needle — tap or drag onto record to play" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+              <img id="tonearmImg" src="./sleek-tonearm.png" alt="Tonearm needle" class="tonearm-img" draggable="false" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Compact Vinyl Swatch Bar + Stickers Button -->
+        <div class="toolbar-row">
+          <div class="swatch-strip" id="swatchStrip" role="radiogroup" aria-label="Choose vinyl disc color">
+            <!-- Swatches injected dynamically and gracefully hidden if image missing -->
+          </div>
+          <button class="stickers-trigger" id="btnOpenStickers" type="button" aria-label="Open sticker drawer">
+            <span class="sparkle-ico">✨</span>
+            <span>Stickers</span>
+          </button>
+        </div>
+
+        <!-- 2. CUTE AESTHETIC DESK WIDGETS (SCRAPBOOK BOARD) -->
+        <section class="scrapbook-board" id="scrapbookBoard" aria-label="Personal scrapbook widgets">
+
+          <!-- 3 Overlapping Tilted Polaroid Photo Cards -->
+          <div class="polaroid-cluster" aria-label="Polaroid photo frames">
+            <button class="polaroid-card polaroid-1" type="button" data-slot="0" aria-label="Tap to upload photo for Polaroid 1">
+              <span class="washi washi-pink" aria-hidden="true"></span>
+              <span class="polaroid-photo-wrap">
+                <img class="polaroid-img" id="polaroidImg0" src="" alt="Polaroid memory 1" />
+                <span class="polaroid-hint">tap to add</span>
+              </span>
+              <span class="polaroid-caption">cozy mood ♡</span>
+            </button>
+
+            <button class="polaroid-card polaroid-2" type="button" data-slot="1" aria-label="Tap to upload photo for Polaroid 2">
+              <span class="washi washi-mint" aria-hidden="true"></span>
+              <span class="polaroid-photo-wrap">
+                <img class="polaroid-img" id="polaroidImg1" src="" alt="Polaroid memory 2" />
+                <span class="polaroid-hint">tap to add</span>
+              </span>
+              <span class="polaroid-caption">sweet day</span>
+            </button>
+
+            <button class="polaroid-card polaroid-3" type="button" data-slot="2" aria-label="Tap to upload photo for Polaroid 3">
+              <span class="washi washi-peach" aria-hidden="true"></span>
+              <span class="polaroid-photo-wrap">
+                <img class="polaroid-img" id="polaroidImg2" src="" alt="Polaroid memory 3" />
+                <span class="polaroid-hint">tap to add</span>
+              </span>
+              <span class="polaroid-caption">golden hr ✦</span>
+            </button>
+          </div>
+
+          <!-- Bottom Row: Cute Retro Pastel Handheld Console Card + Mini Now-Playing Note -->
+          <div class="desk-bottom-row">
+            <!-- Cute Retro Pastel Handheld Gaming Widget -->
+            <button class="handheld-card" id="handheldWidget" type="button" aria-label="Toggle cozy ambient vibe">
+              <div class="handheld-body">
+                <div class="handheld-screen">
+                  <div class="pixel-scene" id="pixelScene">
+                    <span class="pixel-cloud c1"></span>
+                    <span class="pixel-cloud c2"></span>
+                    <span class="pixel-heart" id="pixelHeart">♥</span>
+                    <span class="pixel-note" id="pixelNote">♪</span>
+                    <span class="pixel-label" id="vibeLabel">daydream</span>
+                  </div>
+                </div>
+                <div class="handheld-controls">
+                  <span class="dpad" aria-hidden="true">
+                    <span class="dpad-h"></span>
+                    <span class="dpad-v"></span>
+                  </span>
+                  <span class="ab-btns" aria-hidden="true">
+                    <span class="ab-dot ab-pink"></span>
+                    <span class="ab-dot ab-blue"></span>
+                  </span>
+                </div>
+                <div class="handheld-speakers" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+              <span class="handheld-caption">tap for vibe</span>
+            </button>
+
+            <!-- Compact Quick-Drop Card (YouTube Link shortcut + Vinyl mood) -->
+            <div class="quick-note-card" id="quickNoteCard">
+              <span class="washi washi-lilac" aria-hidden="true"></span>
+              <div class="note-header">
+                <span class="note-title">spin diary</span>
+                <span class="note-status" id="playStateChip">paused</span>
+              </div>
+              <p class="note-tip" id="noteTip">Tap the vinyl or drag the needle onto the record to start playing ♪</p>
+              <div class="note-actions">
+                <button class="note-pill-btn" id="btnQuickAdd" type="button">+ Paste link</button>
+                <button class="note-pill-btn note-pill-soft" id="btnQuickUpload" type="button">Upload mp3</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================= VIEW 2: STACKED VINYL SLEEVE SHELF ================= -->
+      <section class="view view-shelf" id="viewShelf" aria-label="Stacked vinyl sleeve shelf">
+        <header class="shelf-header">
+          <div>
+            <h2 class="shelf-title">Sleeve Shelf</h2>
+            <p class="shelf-subtitle" id="shelfCount">3 records in your stack</p>
+          </div>
+          <button class="shelf-add-btn" id="btnShelfAdd" type="button">+ Add Song</button>
+        </header>
+
+        <div class="sleeve-stack" id="sleeveStack" role="list">
+          <!-- Stacked colorful horizontal vinyl sleeves injected by JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= CUTE BOTTOM PILL DOCK ================= -->
+    <nav class="bottom-dock" aria-label="App navigation">
+      <button class="dock-btn active" id="dockPlayer" type="button" data-view="player">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="2.5" />
+          <path d="M12 3a9 9 0 0 1 7.8 4.5" />
+        </svg>
+        <span>Player</span>
+      </button>
+
+      <button class="dock-btn" id="dockShelf" type="button" data-view="shelf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="4" rx="1.5" />
+          <rect x="4" y="10" width="16" height="4" rx="1.5" />
+          <rect x="4" y="16" width="16" height="4" rx="1.5" />
+        </svg>
+        <span>Shelf</span>
+      </button>
+
+      <button class="dock-btn dock-add" id="dockAdd" type="button" aria-label="Add song from YouTube or local file">
+        <span class="dock-plus">+</span>
+        <span>Add</span>
+      </button>
+
+      <button class="dock-btn" id="dockShower" type="button" aria-pressed="false" title="Keep screen awake in the shower">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+        </svg>
+        <span>Shower</span>
+      </button>
+    </nav>
+
+    <!-- ================= STICKER DRAWER TRAY ================= -->
+    <aside class="sheet-backdrop" id="stickerBackdrop" hidden></aside>
+    <section class="sticker-drawer" id="stickerDrawer" aria-label="Kawaii sticker drawer" hidden>
+      <div class="drawer-handle"></div>
+      <div class="drawer-header">
+        <div>
+          <h3 class="drawer-title">✨ Sticker Box</h3>
+          <p class="drawer-sub">Tap to pop · Drag anywhere · Double-tap to remove</p>
+        </div>
+        <button class="drawer-close" id="btnCloseStickers" type="button" aria-label="Close sticker drawer">✕</button>
+      </div>
+
+      <div class="sticker-grid" id="stickerGrid">
+        <!-- Built-in kawaii stickers injected by JS -->
+      </div>
+
+      <div class="drawer-footer">
+        <button class="drawer-upload-btn" id="btnUploadSticker" type="button">
+          <span>＋</span> Upload custom PNG sticker
+        </button>
+        <button class="drawer-clear-btn" id="btnClearStickers" type="button">Clear all</button>
+      </div>
+    </section>
+
+    <!-- ================= ADD SONG MODAL ================= -->
+    <aside class="sheet-backdrop" id="addBackdrop" hidden></aside>
+    <section class="add-modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle" hidden>
+      <div class="drawer-handle"></div>
+      <div class="drawer-header">
+        <div>
+          <h3 class="drawer-title" id="addModalTitle">Drop a Song ♪</h3>
+          <p class="drawer-sub">Paste any YouTube or YouTube Music link</p>
+        </div>
+        <button class="drawer-close" id="btnCloseAdd" type="button" aria-label="Close add song dialog">✕</button>
+      </div>
+
+      <form class="add-form" id="addSongForm">
+        <label class="form-label" for="ytUrlInput">YouTube / YouTube Music URL</label>
+        <div class="input-row">
+          <input
+            type="url"
+            id="ytUrlInput"
+            class="url-input"
+            placeholder="https://music.youtube.com/watch?v=..."
+            autocomplete="off"
+            inputmode="url"
+          />
+          <button class="submit-song-btn" id="btnSubmitYt" type="submit">Add</button>
+        </div>
+        <p class="form-hint">Supports <code>youtube.com</code>, <code>youtu.be</code>, <code>music.youtube.com</code>, and Shorts.</p>
+      </form>
+
+      <div class="add-divider"><span>or</span></div>
+
+      <button class="local-upload-card" id="btnModalUploadAudio" type="button">
+        <span class="local-upload-ico">🎵</span>
+        <span class="local-upload-text">
+          <strong>Upload Audio (.mp3 / .m4a)</strong>
+          <small>Great fallback when a label disables YouTube embedding</small>
+        </span>
+      </button>
+    </section>
+
+    <!-- ================= CUTE TOAST NOTIFICATION ================= -->
+    <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <!-- GSAP v3 via jsDelivr CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <!-- YouTube IFrame Player API -->
+  <script src="https://www.youtube.com/iframe_api" async></script>
+  <!-- Main App Logic -->
+  <script src="./script.js"></script>
+</body>
+</html>

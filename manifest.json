@@ -1,0 +1,25 @@
+{
+  "name": "Cozy MD Vinyl",
+  "short_name": "MD Vinyl",
+  "description": "A bright, customizable, kawaii scrapbook vinyl music player PWA.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fde8f2",
+  "theme_color": "#f9b8d7",
+  "icons": [
+    {
+      "src": "./bright-vinyl.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./vinyl-pink.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
