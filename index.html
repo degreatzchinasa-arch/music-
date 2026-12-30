@@ -4,23 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Cozy MD Vinyl — Kawaii Scrapbook Player</title>
-  <meta name="description" content="A bright, pastel, scrapbook-style mobile vinyl music player inspired by MD Vinyl with draggable kawaii stickers, Polaroid frames, and YouTube Music support." />
-  <meta name="theme-color" content="#f9b8d7" id="themeColorMeta" />
+  <meta name="description" content="A bright, pastel, MD Vinyl-inspired mobile vinyl music player PWA with 3D pull-out record shelf, ad-free Audius search, custom Google Font stickers, and mood claw-clip pins." />
+  <meta name="theme-color" content="#FF69B4" id="themeColorMeta" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="MD Vinyl" />
+  <meta name="apple-mobile-web-app-title" content="Cozy Vinyl" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./bright-vinyl.png" />
   <link rel="apple-touch-icon" href="./bright-vinyl.png" />
 
-  <!-- Cute Rounded Google Fonts -->
+  <!-- Google Fonts for UI & Customizable Sticker Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@500;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Caveat:wght@500;700&family=Dancing+Script:wght@600;700&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,600;1,600&family=Sacramento&family=Shrikhand&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./style.css" />
 </head>
-<body data-theme="pink">
+<body data-theme="pink" data-clip="blush">
   <!-- Main Mobile Portrait Canvas (360x800 friendly, responsive) -->
   <div class="app-shell" id="appShell">
 
@@ -31,7 +31,7 @@
     <!-- Subtle Floating Ambient Sparkles (toggled by handheld widget) -->
     <div class="vibe-layer" id="vibeLayer" aria-hidden="true"></div>
 
-    <!-- Draggable Stickers Overlay Layer -->
+    <!-- Draggable Stickers Overlay Layer (visible on Player view) -->
     <div class="sticker-layer" id="stickerLayer" aria-label="Placed kawaii stickers"></div>
 
     <!-- Hidden YouTube IFrame Player Container -->
@@ -39,8 +39,8 @@
       <div id="ytPlayer"></div>
     </div>
 
-    <!-- Hidden Local Audio Element -->
-    <audio id="localAudio" preload="metadata" playsinline></audio>
+    <!-- Hidden Audio Element (Audius Ad-Free Stream + Local Phone MP3) -->
+    <audio id="localAudio" preload="metadata" playsinline crossorigin="anonymous"></audio>
 
     <!-- Hidden File Inputs -->
     <input type="file" id="polaroidFileInput" accept="image/*" hidden />
@@ -53,11 +53,22 @@
       <!-- ================= VIEW 1: SCRAPBOOK PLAYER ================= -->
       <section class="view view-player active" id="viewPlayer" aria-label="Vinyl music player">
 
-        <!-- Compact Top Header Row: App Wordmark + Status Pill -->
+        <!-- Compact Top Header Row: App Wordmark + Install Pill + Status Pill -->
         <header class="top-bar">
-          <div class="brand-badge">
-            <span class="brand-dot"></span>
-            <span class="brand-name">cozy vinyl</span>
+          <div class="top-left-group">
+            <div class="brand-badge">
+              <span class="brand-dot"></span>
+              <span class="brand-name">cozy vinyl</span>
+            </div>
+
+            <!-- Subtle Dismissible Install App Button (triggers native beforeinstallprompt) -->
+            <div class="install-wrap" id="installWrap">
+              <button class="install-pill" id="btnInstallApp" type="button" aria-label="Install Cozy Vinyl app on home screen">
+                <span>📲</span>
+                <span>Install</span>
+              </button>
+              <button class="install-dismiss" id="btnDismissInstall" type="button" aria-label="Dismiss install button">×</button>
+            </div>
           </div>
 
           <!-- Aesthetic Dark-Tinted Frosted Status Pill (Clock & Battery) -->
@@ -82,14 +93,14 @@
 
           <!-- Left: Square Album Sleeve + Song Title + Minimal Controls -->
           <div class="sleeve-column">
-            <div class="album-sleeve" id="albumSleeve" role="button" tabindex="0" aria-label="Open sleeve shelf or toggle play">
+            <div class="album-sleeve" id="albumSleeve" role="button" tabindex="0" aria-label="Open sleeve shelf">
               <img id="sleeveArt" src="" alt="Album artwork" class="sleeve-art" />
               <div class="sleeve-gloss" aria-hidden="true"></div>
             </div>
 
             <div class="track-meta">
-              <h1 class="track-title" id="trackTitle">Sunday Strawberry Tea</h1>
-              <p class="track-sub" id="trackSub">cozy starter mix</p>
+              <h1 class="track-title" id="trackTitle">peaceful piano &amp; rain</h1>
+              <p class="track-sub" id="trackSub">Cozy Starter Mix</p>
             </div>
 
             <div class="mini-controls" role="group" aria-label="Playback controls">
@@ -139,9 +150,9 @@
         <!-- Compact Vinyl Swatch Bar + Stickers Button -->
         <div class="toolbar-row">
           <div class="swatch-strip" id="swatchStrip" role="radiogroup" aria-label="Choose vinyl disc color">
-            <!-- Swatches injected dynamically and gracefully hidden if image missing -->
+            <!-- Swatches injected dynamically -->
           </div>
-          <button class="stickers-trigger" id="btnOpenStickers" type="button" aria-label="Open sticker drawer">
+          <button class="stickers-trigger" id="btnOpenStickers" type="button" aria-label="Open sticker and font drawer">
             <span class="sparkle-ico">✨</span>
             <span>Stickers</span>
           </button>
@@ -150,10 +161,10 @@
         <!-- 2. CUTE AESTHETIC DESK WIDGETS (SCRAPBOOK BOARD) -->
         <section class="scrapbook-board" id="scrapbookBoard" aria-label="Personal scrapbook widgets">
 
-          <!-- 3 Overlapping Tilted Polaroid Photo Cards -->
+          <!-- 3 Overlapping Tilted Polaroid Photo Cards pinned with cute mood Claw Clips -->
           <div class="polaroid-cluster" aria-label="Polaroid photo frames">
             <button class="polaroid-card polaroid-1" type="button" data-slot="0" aria-label="Tap to upload photo for Polaroid 1">
-              <span class="washi washi-pink" aria-hidden="true"></span>
+              <img src="./claw-clip.png" alt="" class="claw-clip-pin" aria-hidden="true" draggable="false" />
               <span class="polaroid-photo-wrap">
                 <img class="polaroid-img" id="polaroidImg0" src="" alt="Polaroid memory 1" />
                 <span class="polaroid-hint">tap to add</span>
@@ -162,7 +173,7 @@
             </button>
 
             <button class="polaroid-card polaroid-2" type="button" data-slot="1" aria-label="Tap to upload photo for Polaroid 2">
-              <span class="washi washi-mint" aria-hidden="true"></span>
+              <img src="./claw-clip.png" alt="" class="claw-clip-pin" aria-hidden="true" draggable="false" />
               <span class="polaroid-photo-wrap">
                 <img class="polaroid-img" id="polaroidImg1" src="" alt="Polaroid memory 2" />
                 <span class="polaroid-hint">tap to add</span>
@@ -171,7 +182,7 @@
             </button>
 
             <button class="polaroid-card polaroid-3" type="button" data-slot="2" aria-label="Tap to upload photo for Polaroid 3">
-              <span class="washi washi-peach" aria-hidden="true"></span>
+              <img src="./claw-clip.png" alt="" class="claw-clip-pin" aria-hidden="true" draggable="false" />
               <span class="polaroid-photo-wrap">
                 <img class="polaroid-img" id="polaroidImg2" src="" alt="Polaroid memory 3" />
                 <span class="polaroid-hint">tap to add</span>
@@ -180,9 +191,8 @@
             </button>
           </div>
 
-          <!-- Bottom Row: Cute Retro Pastel Handheld Console Card + Mini Now-Playing Note -->
+          <!-- Bottom Row: Cute Retro Pastel Handheld Console Card + Spin Diary Quick Card -->
           <div class="desk-bottom-row">
-            <!-- Cute Retro Pastel Handheld Gaming Widget -->
             <button class="handheld-card" id="handheldWidget" type="button" aria-label="Toggle cozy ambient vibe">
               <div class="handheld-body">
                 <div class="handheld-screen">
@@ -211,16 +221,15 @@
               <span class="handheld-caption">tap for vibe</span>
             </button>
 
-            <!-- Compact Quick-Drop Card (YouTube Link shortcut + Vinyl mood) -->
             <div class="quick-note-card" id="quickNoteCard">
-              <span class="washi washi-lilac" aria-hidden="true"></span>
+              <img src="./claw-clip.png" alt="" class="claw-clip-pin clip-note" aria-hidden="true" draggable="false" />
               <div class="note-header">
                 <span class="note-title">spin diary</span>
                 <span class="note-status" id="playStateChip">paused</span>
               </div>
               <p class="note-tip" id="noteTip">Tap the vinyl or drag the needle onto the record to start playing ♪</p>
               <div class="note-actions">
-                <button class="note-pill-btn" id="btnQuickAdd" type="button">+ Paste link</button>
+                <button class="note-pill-btn" id="btnQuickAdd" type="button">+ Find music</button>
                 <button class="note-pill-btn note-pill-soft" id="btnQuickUpload" type="button">Upload mp3</button>
               </div>
             </div>
@@ -228,18 +237,53 @@
         </section>
       </section>
 
-      <!-- ================= VIEW 2: STACKED VINYL SLEEVE SHELF ================= -->
-      <section class="view view-shelf" id="viewShelf" aria-label="Stacked vinyl sleeve shelf">
+      <!-- ================= VIEW 2: 3D PULL-OUT MD VINYL RECORD SHELF ================= -->
+      <section class="view view-shelf" id="viewShelf" aria-label="Interactive pull-out vinyl record shelf">
         <header class="shelf-header">
           <div>
-            <h2 class="shelf-title">Sleeve Shelf</h2>
-            <p class="shelf-subtitle" id="shelfCount">3 records in your stack</p>
+            <h2 class="shelf-title">Record Shelf</h2>
+            <p class="shelf-subtitle" id="shelfCount">3 records in your crate</p>
           </div>
           <button class="shelf-add-btn" id="btnShelfAdd" type="button">+ Add Song</button>
         </header>
 
-        <div class="sleeve-stack" id="sleeveStack" role="list">
-          <!-- Stacked colorful horizontal vinyl sleeves injected by JS -->
+        <!-- Segmented Pill Filter Tabs -->
+        <div class="shelf-tabs" role="tablist" aria-label="Filter records">
+          <button class="shelf-tab active" type="button" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button class="shelf-tab" type="button" data-filter="favorites" role="tab" aria-selected="false">Favorites ❤️</button>
+          <button class="shelf-tab" type="button" data-filter="adfree" role="tab" aria-selected="false">Ad-Free</button>
+        </div>
+
+        <!-- Instant Live Search Bar -->
+        <div class="shelf-search-wrap">
+          <span class="search-ico" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="shelfSearchInput"
+            class="shelf-search-input"
+            placeholder="Search song or artist..."
+            autocomplete="off"
+          />
+          <button class="search-clear" id="btnClearShelfSearch" type="button" aria-label="Clear search" hidden>×</button>
+        </div>
+
+        <!-- 3D Perspective Pull-Out Crate + Right-Side A–Z Quick-Jump Rail -->
+        <div class="crate-layout">
+          <div class="crate-stage" id="crateStage">
+            <div class="sleeve-stack" id="sleeveStack" role="list">
+              <!-- 3D overlapping pull-out sleeves injected by JS -->
+            </div>
+            <div class="shelf-empty" id="shelfEmpty" hidden>
+              <span class="empty-ico">💿</span>
+              <p id="shelfEmptyText">No matching records yet — try adding an ad-free track!</p>
+              <button class="shelf-add-btn" id="btnEmptyAdd" type="button">+ Find Ad-Free Song</button>
+            </div>
+          </div>
+
+          <!-- Sleek Vertical A–Z / # Quick-Jump Index Rail -->
+          <nav class="az-rail" id="azRail" aria-label="Jump to letter">
+            <!-- A-Z & # buttons injected by JS -->
+          </nav>
         </div>
       </section>
     </main>
@@ -264,7 +308,7 @@
         <span>Shelf</span>
       </button>
 
-      <button class="dock-btn dock-add" id="dockAdd" type="button" aria-label="Add song from YouTube or local file">
+      <button class="dock-btn dock-add" id="dockAdd" type="button" aria-label="Add song from Audius, phone storage, or YouTube">
         <span class="dock-plus">+</span>
         <span>Add</span>
       </button>
@@ -277,9 +321,9 @@
       </button>
     </nav>
 
-    <!-- ================= STICKER DRAWER TRAY ================= -->
+    <!-- ================= STICKER + GOOGLE FONT + CLAW CLIP DRAWER ================= -->
     <aside class="sheet-backdrop" id="stickerBackdrop" hidden></aside>
-    <section class="sticker-drawer" id="stickerDrawer" aria-label="Kawaii sticker drawer" hidden>
+    <section class="sticker-drawer" id="stickerDrawer" aria-label="Kawaii sticker and font drawer" hidden>
       <div class="drawer-handle"></div>
       <div class="drawer-header">
         <div>
@@ -289,55 +333,132 @@
         <button class="drawer-close" id="btnCloseStickers" type="button" aria-label="Close sticker drawer">✕</button>
       </div>
 
-      <div class="sticker-grid" id="stickerGrid">
-        <!-- Built-in kawaii stickers injected by JS -->
+      <!-- Mood Claw Clip Switcher -->
+      <div class="clip-mood-bar">
+        <span class="clip-mood-label">Clip mood</span>
+        <div class="clip-mood-swatches" id="clipMoodSwatches" role="radiogroup" aria-label="Choose claw clip mood color">
+          <!-- Mood claw clip swatches injected by JS -->
+        </div>
       </div>
 
-      <div class="drawer-footer">
-        <button class="drawer-upload-btn" id="btnUploadSticker" type="button">
-          <span>＋</span> Upload custom PNG sticker
-        </button>
-        <button class="drawer-clear-btn" id="btnClearStickers" type="button">Clear all</button>
+      <!-- Sticker Drawer Tabs: Stickers vs Text + Font -->
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab active" type="button" data-sttab="kawaii" role="tab" aria-selected="true">Stickers</button>
+        <button class="modal-tab" type="button" data-sttab="text" role="tab" aria-selected="false">Text + Font ✎</button>
+      </div>
+
+      <!-- Tab Panel 1: Kawaii SVG Stickers + Upload -->
+      <div class="st-panel active" id="stPanelKawaii">
+        <div class="sticker-grid" id="stickerGrid"></div>
+        <div class="drawer-footer">
+          <button class="drawer-upload-btn" id="btnUploadSticker" type="button">
+            <span>＋</span> Upload custom PNG
+          </button>
+          <button class="drawer-clear-btn" id="btnClearStickers" type="button">Clear all</button>
+        </div>
+      </div>
+
+      <!-- Tab Panel 2: Google Font Text Sticker Creator -->
+      <div class="st-panel" id="stPanelText" hidden>
+        <div class="text-sticker-form">
+          <input
+            type="text"
+            id="textStickerInput"
+            class="url-input"
+            maxlength="28"
+            placeholder="Write a cute note (e.g. cozy vibes)..."
+            autocomplete="off"
+          />
+
+          <div class="font-preview-bar" id="fontPreviewBar">cozy vibes ♡</div>
+
+          <div class="font-picker-grid" id="fontPickerGrid" role="radiogroup" aria-label="Choose Google Font">
+            <!-- Google Font buttons injected by JS -->
+          </div>
+
+          <div class="text-color-row">
+            <span class="clip-mood-label">Ink</span>
+            <div class="ink-swatches" id="inkSwatches"></div>
+            <label class="pin-clip-toggle">
+              <input type="checkbox" id="chkPinWithClip" checked />
+              <span>Pin with claw clip</span>
+            </label>
+          </div>
+
+          <button class="drawer-upload-btn" id="btnAddTextSticker" type="button">
+            ✨ Pop Text Sticker
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- ================= ADD SONG MODAL ================= -->
+    <!-- ================= ADD SONG MODAL (AUDIUS + PHONE + YOUTUBE) ================= -->
     <aside class="sheet-backdrop" id="addBackdrop" hidden></aside>
     <section class="add-modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle" hidden>
       <div class="drawer-handle"></div>
       <div class="drawer-header">
         <div>
-          <h3 class="drawer-title" id="addModalTitle">Drop a Song ♪</h3>
-          <p class="drawer-sub">Paste any YouTube or YouTube Music link</p>
+          <h3 class="drawer-title" id="addModalTitle">Add Music ♪</h3>
+          <p class="drawer-sub">Stream ad-free, pick local files, or paste YouTube</p>
         </div>
         <button class="drawer-close" id="btnCloseAdd" type="button" aria-label="Close add song dialog">✕</button>
       </div>
 
-      <form class="add-form" id="addSongForm">
-        <label class="form-label" for="ytUrlInput">YouTube / YouTube Music URL</label>
-        <div class="input-row">
-          <input
-            type="url"
-            id="ytUrlInput"
-            class="url-input"
-            placeholder="https://music.youtube.com/watch?v=..."
-            autocomplete="off"
-            inputmode="url"
-          />
-          <button class="submit-song-btn" id="btnSubmitYt" type="submit">Add</button>
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab active" type="button" data-addtab="audius" role="tab" aria-selected="true">Ad-Free</button>
+        <button class="modal-tab" type="button" data-addtab="local" role="tab" aria-selected="false">Phone</button>
+        <button class="modal-tab" type="button" data-addtab="youtube" role="tab" aria-selected="false">YouTube</button>
+      </div>
+
+      <!-- Tab 1: Ad-Free Audius Search -->
+      <div class="add-panel active" id="addPanelAudius">
+        <form class="add-form" id="audiusSearchForm">
+          <div class="input-row">
+            <input
+              type="search"
+              id="audiusQueryInput"
+              class="url-input"
+              placeholder="Search song or artist (Audius)..."
+              autocomplete="off"
+            />
+            <button class="submit-song-btn" id="btnSearchAudius" type="submit">Find</button>
+          </div>
+        </form>
+        <p class="form-hint audius-hint">Powered by the free public Audius API — 100% ad-free streaming ✨</p>
+        <div class="audius-results" id="audiusResults">
+          <div class="audius-placeholder">Try searching “lofi”, “dreamy”, “sunset”, or your favorite indie artist ♪</div>
         </div>
-        <p class="form-hint">Supports <code>youtube.com</code>, <code>youtu.be</code>, <code>music.youtube.com</code>, and Shorts.</p>
-      </form>
+      </div>
 
-      <div class="add-divider"><span>or</span></div>
+      <!-- Tab 2: Pick Song From Phone Storage -->
+      <div class="add-panel" id="addPanelLocal" hidden>
+        <button class="local-upload-card big" id="btnModalUploadAudio" type="button">
+          <span class="local-upload-ico">📁</span>
+          <span class="local-upload-text">
+            <strong>Pick Song From Phone (.mp3 / .m4a)</strong>
+            <small>Offline, instant, zero-ad playback right from your device</small>
+          </span>
+        </button>
+      </div>
 
-      <button class="local-upload-card" id="btnModalUploadAudio" type="button">
-        <span class="local-upload-ico">🎵</span>
-        <span class="local-upload-text">
-          <strong>Upload Audio (.mp3 / .m4a)</strong>
-          <small>Great fallback when a label disables YouTube embedding</small>
-        </span>
-      </button>
+      <!-- Tab 3: YouTube / YouTube Music Link -->
+      <div class="add-panel" id="addPanelYoutube" hidden>
+        <form class="add-form" id="addSongForm">
+          <label class="form-label" for="ytUrlInput">YouTube / YouTube Music URL</label>
+          <div class="input-row">
+            <input
+              type="url"
+              id="ytUrlInput"
+              class="url-input"
+              placeholder="https://music.youtube.com/watch?v=..."
+              autocomplete="off"
+              inputmode="url"
+            />
+            <button class="submit-song-btn" id="btnSubmitYt" type="submit">Add</button>
+          </div>
+          <p class="form-hint">Supports <code>youtube.com</code>, <code>youtu.be</code>, <code>music.youtube.com</code>, and Shorts.</p>
+        </form>
+      </div>
     </section>
 
     <!-- ================= CUTE TOAST NOTIFICATION ================= -->
