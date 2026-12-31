@@ -3,7 +3,7 @@
    Caches app shell & custom PNG assets for instant PWA load
    ========================================================= */
 
-const CACHE_NAME = 'cozy-md-vinyl-v3';
+const CACHE_NAME = 'cozy-md-vinyl-v4';
 const APP_SHELL = [
   './',
   './index.html',

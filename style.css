@@ -601,12 +601,12 @@ body.is-playing .ctrl-play .icon-pause { display: block; }
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: #fff8fc;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 0 2px rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.8);
 }
 
 .vinyl-sheen {
@@ -712,76 +712,74 @@ body.is-playing .ctrl-play .icon-pause { display: block; }
 
 .polaroid-cluster {
   position: relative;
-  height: 164px;
+  height: 178px;
   width: 100%;
 }
 
 .polaroid-card {
   position: absolute;
-  top: 12px;
-  width: 118px;
-  background: #fffdfb;
-  padding: 8px 7px 21px;
-  border-radius: 6px;
-  box-shadow: 0 10px 22px rgba(96, 40, 72, 0.16), 0 2px 4px rgba(96, 40, 72, 0.08);
+  top: 4px;
+  width: 124px;
+  background: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3), z-index 0s;
 }
-.polaroid-card:active { transform: scale(0.97) rotate(0deg) !important; z-index: 12 !important; }
+.polaroid-card:active { transform: scale(0.96) rotate(0deg) !important; z-index: 12 !important; }
 
-.polaroid-1 { left: 0; transform: rotate(-7deg); z-index: 3; }
-.polaroid-2 { left: 50%; top: 4px; margin-left: -59px; transform: rotate(2.5deg); z-index: 4; }
-.polaroid-3 { right: 0; top: 14px; transform: rotate(8deg); z-index: 2; }
+.polaroid-1 { left: -2px; transform: rotate(-7deg); z-index: 3; }
+.polaroid-2 { left: 50%; top: 0; margin-left: -62px; transform: rotate(2deg); z-index: 4; }
+.polaroid-3 { right: -2px; top: 6px; transform: rotate(7deg); z-index: 2; }
 
 .polaroid-photo-wrap {
   position: relative;
-  width: 100%;
-  height: 100px;
-  border-radius: 6px;
-  overflow: hidden;
-  background: linear-gradient(145deg, #ffe7f3 0%, #e4f3ff 100%);
+  width: 122px;
+  height: 148px;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
   display: block;
+  filter: drop-shadow(0 8px 14px rgba(72, 48, 70, 0.18));
 }
-.polaroid-1 .polaroid-photo-wrap {
-  background: linear-gradient(145deg, #ffe3ef 0%, #fff4dc 100%);
-}
-.polaroid-2 .polaroid-photo-wrap {
-  background: linear-gradient(145deg, #d7f3ff 0%, #e9f9f3 100%);
-}
-.polaroid-3 .polaroid-photo-wrap {
-  background: linear-gradient(145deg, #ffebd6 0%, #f1e3ff 100%);
-}
-/* Knitted coastal frame overlay around Polaroid photo window */
-.polaroid-photo-wrap::after {
-  content: '';
-  position: absolute;
-  inset: -26% -22%;
-  background: url('./1798658321358.png') center / 100% 100% no-repeat;
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0.92;
-  filter: drop-shadow(0 2px 3px rgba(60, 42, 70, 0.16));
-}
+
+/* Soft pastel cream (#FFF5F8) behind the photo strictly inside the coastal frame window */
 .polaroid-img {
-  position: relative;
+  position: absolute;
   z-index: 1;
-  width: 100%;
-  height: 100%;
+  top: 15%;
+  left: 19%;
+  width: 62%;
+  height: 67%;
   object-fit: cover;
   display: block;
-  border-radius: 4px;
+  border-radius: 6px;
+  background: #FFF5F8;
+}
+
+.coastal-frame-overlay {
+  position: absolute;
+  z-index: 2;
+  top: -12%;
+  left: -10%;
+  width: 120%;
+  height: 124%;
+  object-fit: contain;
+  pointer-events: none;
+  display: block;
 }
 
 .polaroid-hint {
   position: absolute;
-  bottom: 4px;
+  bottom: 22%;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(45, 25, 38, 0.56);
   color: #fff;
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 999px;
@@ -792,12 +790,13 @@ body.is-playing .ctrl-play .icon-pause { display: block; }
 .polaroid-card.has-photo .polaroid-hint { opacity: 0; }
 
 .polaroid-caption {
-  margin-top: 4px;
+  margin-top: 2px;
   font-family: var(--font-hand);
   font-size: 16px;
   font-weight: 700;
   line-height: 1;
   color: #5b3b4c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .desk-bottom-row {
@@ -1096,53 +1095,100 @@ body.is-playing .note-status { background: var(--accent); color: #fff; }
 }
 
 .crate-stage {
-  perspective: 900px;
-  padding: 36px 4px 72px;
+  padding: 14px 0 64px;
   min-width: 0;
 }
 
 .sleeve-stack {
   display: flex;
   flex-direction: column;
+  padding-top: 4px;
 }
 
-/* Individual 3D Flip-Crate Vinyl Sleeve */
+/* Transparent two-column MD Vinyl row (no pink rectangle wrapper!) */
 .crate-sleeve {
   position: relative;
-  border-radius: 18px;
-  margin-top: -36px; /* Negative vertical overlap so each top edge, title & artist peek cleanly */
-  padding: 10px 12px 12px;
-  background: linear-gradient(155deg, rgba(255, 240, 247, 0.96), rgba(255, 224, 240, 0.94));
-  box-shadow:
-    0 -5px 14px rgba(80, 32, 60, 0.1),
-    0 16px 26px rgba(80, 32, 60, 0.22);
-  transform-origin: center top;
-  transform: perspective(900px) rotateX(-32deg);
+  display: grid;
+  grid-template-columns: 56% 44%;
+  align-items: center;
+  gap: 8px;
+  margin-top: -55px; /* Physical sleeve overlap stacked in a crate */
+  padding: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0;
   cursor: pointer;
   will-change: transform;
   overflow: visible;
-  transition: box-shadow 0.25s ease;
+  transform-origin: center center;
 }
 
 .crate-sleeve:first-child { margin-top: 0; }
 .crate-sleeve.pulled-out {
-  box-shadow:
-    0 0 0 2.5px var(--accent),
-    0 24px 38px rgba(90, 30, 68, 0.28);
   z-index: 45 !important;
 }
 
-/* Peeking Vinyl Disc with center label circle & tiny spindle hole */
+/* Left Column (55%): Large knitted vinyl sleeve PNG + vinyl disc peeking out right opening */
+.sleeve-visual-col {
+  position: relative;
+  width: 100%;
+  min-height: 162px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: visible;
+}
+
+.sleeve-jacket-wrap {
+  position: relative;
+  z-index: 2;
+  width: 158px;
+  height: 158px;
+  max-width: 100%;
+  flex-shrink: 0;
+  background: transparent;
+  overflow: visible;
+  filter: drop-shadow(0 12px 20px rgba(84, 38, 66, 0.22));
+}
+
+.sleeve-face-art {
+  position: absolute;
+  top: 29%;
+  left: 29%;
+  width: 42%;
+  height: 42%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+  border-radius: 4px;
+  background: #FFF5F8;
+}
+
+/* Scale 1798691636116.png so its outer knitted border fills the sleeve square cleanly */
+.sleeve-jacket-png {
+  position: absolute;
+  top: -22%;
+  left: -22%;
+  width: 144%;
+  height: 144%;
+  object-fit: fill;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Vinyl disc peeking out the right opening of the sleeve with tiny 8px spindle hole */
 .sleeve-peek-disc-wrap {
   position: absolute;
-  top: -12px;
-  right: 18px;
-  width: 72px;
-  height: 72px;
+  top: 50%;
+  left: 98px;
+  width: 132px;
+  height: 132px;
+  transform: translateY(-50%);
   border-radius: 50%;
   pointer-events: none;
-  z-index: 0;
-  filter: drop-shadow(0 5px 10px rgba(60, 20, 48, 0.25));
+  z-index: 1;
+  filter: drop-shadow(0 8px 16px rgba(60, 20, 48, 0.24));
   will-change: transform;
 }
 .sleeve-peek-disc {
@@ -1160,7 +1206,7 @@ body.is-playing .note-status { background: var(--accent); color: #fff; }
   transform: translate(-50%, -50%);
   border-radius: 50%;
   overflow: hidden;
-  background: #fff;
+  background: #FFF5F8;
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
 }
 .sleeve-peek-label img {
@@ -1173,77 +1219,63 @@ body.is-playing .note-status { background: var(--accent); color: #fff; }
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 5px;
-  height: 5px;
+  width: 8px;
+  height: 8px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: #fff8fc;
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.85);
 }
 
-/* Bold readable top title strip (always visible in the tilted stack!) */
-.sleeve-top-strip {
+/* Right Column (45%): Clean song title, artist name & compact Spin button directly on pastel bg */
+.sleeve-info-col {
   position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-bottom: 7px;
-}
-
-.sleeve-title-group {
+  z-index: 3;
   min-width: 0;
+  padding: 6px 4px 10px 26px;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
 }
 
 .sleeve-strip-title {
   font-family: var(--font-display);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--ink);
-  white-space: nowrap;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.1;
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.72);
 }
 
-.sleeve-strip-artist {
-  font-size: 10.5px;
+.sleeve-face-artist {
+  margin: 0;
+  font-size: 11px;
   font-weight: 700;
-  color: rgba(60, 38, 51, 0.72);
+  color: var(--ink-soft);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.1;
+  max-width: 100%;
 }
 
-.sleeve-strip-badges {
-  display: inline-flex;
+.sleeve-actions-row {
+  display: flex;
   align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
+  gap: 6px;
+  margin-top: 4px;
 }
-
-.source-tag {
-  font-size: 9px;
-  font-weight: 800;
-  text-transform: uppercase;
-  padding: 2px 6px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.78);
-  color: var(--ink);
-}
-.source-tag.adfree { background: #14a89d; color: #fff; }
-.source-tag.local  { background: #f06e3e; color: #fff; }
 
 .sleeve-fav-btn {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.72);
   font-size: 12px;
   display: inline-flex;
   align-items: center;
@@ -1254,7 +1286,7 @@ body.is-playing .note-status { background: var(--accent); color: #fff; }
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.68);
+  background: rgba(255, 255, 255, 0.65);
   color: var(--ink-soft);
   font-size: 12px;
   font-weight: 800;
@@ -1263,68 +1295,17 @@ body.is-playing .note-status { background: var(--accent); color: #fff; }
   justify-content: center;
 }
 
-/* Sleeve body: knitted pink vinyl jacket PNG layered over song artwork + Spin button */
-.sleeve-face {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.source-tag {
+  font-size: 8.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink);
 }
-
-.sleeve-jacket-wrap {
-  position: relative;
-  width: 86px;
-  height: 86px;
-  border-radius: 10px;
-  overflow: hidden;
-  flex-shrink: 0;
-  background: #f8d8e6;
-  box-shadow: 0 6px 14px rgba(90, 36, 66, 0.22);
-}
-
-.sleeve-face-art {
-  position: absolute;
-  top: 26%;
-  left: 26%;
-  width: 48%;
-  height: 48%;
-  object-fit: cover;
-  display: block;
-  z-index: 1;
-  border-radius: 4px;
-}
-
-/* Scale 1798691636116.png so its outer knitted border fills the 86x86 square jacket */
-.sleeve-jacket-png {
-  position: absolute;
-  top: -22.5%;
-  left: -22.5%;
-  width: 145%;
-  height: 145%;
-  object-fit: fill;
-  display: block;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.sleeve-face-meta {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.sleeve-face-artist {
-  margin: 0;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: rgba(60, 38, 51, 0.78);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.source-tag.adfree { background: #14a89d; color: #fff; }
+.source-tag.local  { background: #f06e3e; color: #fff; }
 
 .spin-now-btn {
   align-self: flex-start;

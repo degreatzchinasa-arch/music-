@@ -626,9 +626,9 @@
     allCards.forEach((c) => {
       if (c !== cardEl) {
         c.classList.remove('pulled-out');
-        gsap.to(c, { y: 0, scale: 1, rotationX: -32, duration: 0.36, ease: 'power2.out' });
+        gsap.to(c, { y: 0, scale: 1, duration: 0.34, ease: 'power2.out' });
         const otherDisc = c.querySelector('.sleeve-peek-disc-wrap');
-        if (otherDisc) gsap.to(otherDisc, { x: 0, y: 0, rotation: 0, duration: 0.34, ease: 'power2.out' });
+        if (otherDisc) gsap.to(otherDisc, { x: 0, rotation: 0, duration: 0.34, ease: 'power2.out' });
       }
     });
 
@@ -636,13 +636,13 @@
     if (pulledOutId === trackId) {
       pulledOutId = null;
       cardEl.classList.remove('pulled-out');
-      gsap.to(cardEl, { y: 0, scale: 1, rotationX: -32, duration: 0.36, ease: 'power2.out' });
-      if (discEl) gsap.to(discEl, { x: 0, y: 0, rotation: 0, duration: 0.34, ease: 'power2.out' });
+      gsap.to(cardEl, { y: 0, scale: 1, duration: 0.34, ease: 'power2.out' });
+      if (discEl) gsap.to(discEl, { x: 0, rotation: 0, duration: 0.34, ease: 'power2.out' });
     } else {
       pulledOutId = trackId;
       cardEl.classList.add('pulled-out');
-      gsap.to(cardEl, { y: -26, scale: 1.03, rotationX: 0, duration: 0.44, ease: 'back.out(1.5)' });
-      if (discEl) gsap.to(discEl, { x: 22, y: -22, rotation: 38, duration: 0.48, ease: 'back.out(1.4)' });
+      gsap.to(cardEl, { y: -10, scale: 1.03, duration: 0.38, ease: 'back.out(1.6)' });
+      if (discEl) gsap.to(discEl, { x: 26, rotation: 36, duration: 0.45, ease: 'back.out(1.4)' });
     }
   }
 
@@ -659,12 +659,10 @@
     shelfEmpty.hidden = true;
 
     const activeVinyl = VINYL_CATALOG.find((v) => v.id === activeTheme) || VINYL_CATALOG[0];
-    const pastelColors = ['#ffe2f0', '#dcfaf4', '#ffecd9', '#f1e1ff', '#fff4cc', '#e0f0ff'];
 
     filtered.forEach(({ t, idx }, order) => {
       const card = document.createElement('div');
       card.className = 'crate-sleeve' + (pulledOutId === t.id ? ' pulled-out' : '');
-      card.style.background = t.color || pastelColors[order % pastelColors.length];
       card.style.zIndex = String(order + 1);
       card.dataset.trackId = t.id;
       card.dataset.letter = getLetterKey(t.title);
@@ -672,7 +670,10 @@
 
       const coverSrc = t.cover || DEFAULT_ART.strawberry;
 
-      // Peeking vinyl record PNG with artist cover clipped into center label + spindle hole
+      // Left column (55%): Large knitted vinyl sleeve PNG + right-peeking vinyl disc
+      const visualCol = document.createElement('div');
+      visualCol.className = 'sleeve-visual-col';
+
       const peekWrap = document.createElement('div');
       peekWrap.className = 'sleeve-peek-disc-wrap';
 
@@ -693,62 +694,6 @@
       peekLabel.append(peekLabelImg, peekSpindle);
       peekWrap.append(peek, peekLabel);
 
-      // Bold readable top title & artist strip (always visible peeking behind sleeve in front)
-      const strip = document.createElement('div');
-      strip.className = 'sleeve-top-strip';
-      const titleGroup = document.createElement('div');
-      titleGroup.className = 'sleeve-title-group';
-      const titleEl = document.createElement('span');
-      titleEl.className = 'sleeve-strip-title';
-      titleEl.textContent = t.title;
-      const artistStrip = document.createElement('span');
-      artistStrip.className = 'sleeve-strip-artist';
-      artistStrip.textContent = t.artist || 'Saved Track';
-      titleGroup.append(titleEl, artistStrip);
-
-      const badges = document.createElement('div');
-      badges.className = 'sleeve-strip-badges';
-
-      const tag = document.createElement('span');
-      tag.className = 'source-tag' + (t.type === 'audius' ? ' adfree' : t.type === 'local' ? ' local' : '');
-      tag.textContent = t.type === 'audius' ? 'Ad-Free' : t.type === 'local' ? 'Local' : t.type === 'youtube' ? 'YT' : 'Demo';
-
-      const favBtn = document.createElement('button');
-      favBtn.type = 'button';
-      favBtn.className = 'sleeve-fav-btn';
-      favBtn.textContent = t.favorite ? '❤️' : '🤍';
-      favBtn.title = 'Toggle Favorite';
-      favBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        t.favorite = !t.favorite;
-        persistTracks();
-        renderShelf();
-      });
-
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'sleeve-del-btn';
-      delBtn.textContent = '×';
-      delBtn.title = 'Remove track';
-      delBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (tracks.length <= 1) {
-          showToast('Keep at least one record in your crate ♡');
-          return;
-        }
-        tracks.splice(idx, 1);
-        persistTracks();
-        if (currentIndex >= tracks.length) currentIndex = tracks.length - 1;
-        loadTrack(currentIndex, false);
-      });
-
-      badges.append(tag, favBtn, delBtn);
-      strip.append(titleGroup, badges);
-
-      // Sleeve face: knitted vinyl sleeve PNG layered over song artwork & Spin on Turntable button
-      const face = document.createElement('div');
-      face.className = 'sleeve-face';
-
       const jacketWrap = document.createElement('div');
       jacketWrap.className = 'sleeve-jacket-wrap';
 
@@ -765,9 +710,16 @@
       jacketPng.draggable = false;
 
       jacketWrap.append(art, jacketPng);
+      visualCol.append(peekWrap, jacketWrap);
 
-      const meta = document.createElement('div');
-      meta.className = 'sleeve-face-meta';
+      // Right column (45%): Clean song title, artist name & compact Spin button directly on pastel bg
+      const infoCol = document.createElement('div');
+      infoCol.className = 'sleeve-info-col';
+
+      const titleEl = document.createElement('span');
+      titleEl.className = 'sleeve-strip-title';
+      titleEl.textContent = t.title;
+
       const artist = document.createElement('p');
       artist.className = 'sleeve-face-artist';
       artist.textContent = t.artist || 'Saved Track';
@@ -775,23 +727,22 @@
       const spinBtn = document.createElement('button');
       spinBtn.type = 'button';
       spinBtn.className = 'spin-now-btn';
-      spinBtn.textContent = idx === currentIndex && isPlaying ? '♪ Spinning Now' : '▶ Spin on Turntable';
+      spinBtn.textContent = idx === currentIndex && isPlaying ? '♪ Playing' : 'Spin';
       spinBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         loadTrack(idx, true);
         switchView('player');
       });
 
-      meta.append(artist, spinBtn);
-      face.append(jacketWrap, meta);
-      card.append(peekWrap, strip, face);
+      infoCol.append(titleEl, artist, spinBtn);
+      card.append(visualCol, infoCol);
 
       card.addEventListener('click', () => pullOutSleeve(t.id, card));
       sleeveStack.appendChild(card);
 
       if (pulledOutId === t.id) {
-        gsap.set(card, { y: -18, scale: 1.03, rotationX: 0 });
-        gsap.set(peekWrap, { x: 16, y: -14, rotation: 38 });
+        gsap.set(card, { y: -10, scale: 1.03 });
+        gsap.set(peekWrap, { x: 26, rotation: 36 });
       }
     });
   }
