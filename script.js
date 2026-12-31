@@ -462,6 +462,7 @@
     noteTip.textContent = `Spinning “${track.title}” — tap needle or record to pause.`;
     moveTonearmTo(ARM_PLAY_DEG, 0.55);
     if (spinTween) spinTween.play();
+    startBunnyFloats();
 
     if ((track.type === 'local' || track.type === 'audius') && (track.audioUrl || track.streamUrl)) {
       stopYouTubeAudio();
@@ -490,6 +491,7 @@
     noteTip.textContent = 'Tap the vinyl or drag the needle onto the record to start playing ♪';
     moveTonearmTo(ARM_REST_DEG, 0.5);
     if (spinTween) spinTween.pause();
+    stopBunnyFloats();
     localAudio.pause();
     stopYouTubeAudio();
     renderShelf();
@@ -624,18 +626,23 @@
     allCards.forEach((c) => {
       if (c !== cardEl) {
         c.classList.remove('pulled-out');
-        gsap.to(c, { y: 0, scale: 1, rotationX: -9, duration: 0.34, ease: 'power2.out' });
+        gsap.to(c, { y: 0, scale: 1, rotationX: -32, duration: 0.36, ease: 'power2.out' });
+        const otherDisc = c.querySelector('.sleeve-peek-disc-wrap');
+        if (otherDisc) gsap.to(otherDisc, { x: 0, y: 0, rotation: 0, duration: 0.34, ease: 'power2.out' });
       }
     });
 
+    const discEl = cardEl.querySelector('.sleeve-peek-disc-wrap');
     if (pulledOutId === trackId) {
       pulledOutId = null;
       cardEl.classList.remove('pulled-out');
-      gsap.to(cardEl, { y: 0, scale: 1, rotationX: -9, duration: 0.34, ease: 'power2.out' });
+      gsap.to(cardEl, { y: 0, scale: 1, rotationX: -32, duration: 0.36, ease: 'power2.out' });
+      if (discEl) gsap.to(discEl, { x: 0, y: 0, rotation: 0, duration: 0.34, ease: 'power2.out' });
     } else {
       pulledOutId = trackId;
       cardEl.classList.add('pulled-out');
-      gsap.to(cardEl, { y: -36, scale: 1.04, rotationX: 0, duration: 0.42, ease: 'back.out(1.6)' });
+      gsap.to(cardEl, { y: -26, scale: 1.03, rotationX: 0, duration: 0.44, ease: 'back.out(1.5)' });
+      if (discEl) gsap.to(discEl, { x: 22, y: -22, rotation: 38, duration: 0.48, ease: 'back.out(1.4)' });
     }
   }
 
@@ -663,17 +670,41 @@
       card.dataset.letter = getLetterKey(t.title);
       card.setAttribute('role', 'listitem');
 
+      const coverSrc = t.cover || DEFAULT_ART.strawberry;
+
+      // Peeking vinyl record PNG with artist cover clipped into center label + spindle hole
+      const peekWrap = document.createElement('div');
+      peekWrap.className = 'sleeve-peek-disc-wrap';
+
       const peek = document.createElement('img');
       peek.className = 'sleeve-peek-disc';
       peek.src = activeVinyl.src;
       peek.alt = '';
+      peek.draggable = false;
 
-      // Bold readable top title strip
+      const peekLabel = document.createElement('div');
+      peekLabel.className = 'sleeve-peek-label';
+      const peekLabelImg = document.createElement('img');
+      peekLabelImg.src = coverSrc;
+      peekLabelImg.alt = '';
+      peekLabelImg.onerror = () => { peekLabelImg.src = DEFAULT_ART.strawberry; };
+      const peekSpindle = document.createElement('span');
+      peekSpindle.className = 'sleeve-peek-spindle';
+      peekLabel.append(peekLabelImg, peekSpindle);
+      peekWrap.append(peek, peekLabel);
+
+      // Bold readable top title & artist strip (always visible peeking behind sleeve in front)
       const strip = document.createElement('div');
       strip.className = 'sleeve-top-strip';
+      const titleGroup = document.createElement('div');
+      titleGroup.className = 'sleeve-title-group';
       const titleEl = document.createElement('span');
       titleEl.className = 'sleeve-strip-title';
       titleEl.textContent = t.title;
+      const artistStrip = document.createElement('span');
+      artistStrip.className = 'sleeve-strip-artist';
+      artistStrip.textContent = t.artist || 'Saved Track';
+      titleGroup.append(titleEl, artistStrip);
 
       const badges = document.createElement('div');
       badges.className = 'sleeve-strip-badges';
@@ -712,17 +743,28 @@
       });
 
       badges.append(tag, favBtn, delBtn);
-      strip.append(titleEl, badges);
+      strip.append(titleGroup, badges);
 
-      // Sleeve face with full cover art & Spin on Turntable button
+      // Sleeve face: knitted vinyl sleeve PNG layered over song artwork & Spin on Turntable button
       const face = document.createElement('div');
       face.className = 'sleeve-face';
 
+      const jacketWrap = document.createElement('div');
+      jacketWrap.className = 'sleeve-jacket-wrap';
+
       const art = document.createElement('img');
       art.className = 'sleeve-face-art';
-      art.src = t.cover || DEFAULT_ART.strawberry;
+      art.src = coverSrc;
       art.alt = t.title;
       art.onerror = () => { art.src = DEFAULT_ART.strawberry; };
+
+      const jacketPng = document.createElement('img');
+      jacketPng.className = 'sleeve-jacket-png';
+      jacketPng.src = './1798691636116.png';
+      jacketPng.alt = '';
+      jacketPng.draggable = false;
+
+      jacketWrap.append(art, jacketPng);
 
       const meta = document.createElement('div');
       meta.className = 'sleeve-face-meta';
@@ -741,14 +783,15 @@
       });
 
       meta.append(artist, spinBtn);
-      face.append(art, meta);
-      card.append(peek, strip, face);
+      face.append(jacketWrap, meta);
+      card.append(peekWrap, strip, face);
 
       card.addEventListener('click', () => pullOutSleeve(t.id, card));
       sleeveStack.appendChild(card);
 
       if (pulledOutId === t.id) {
-        gsap.set(card, { y: -36, scale: 1.04, rotationX: 0 });
+        gsap.set(card, { y: -18, scale: 1.03, rotationX: 0 });
+        gsap.set(peekWrap, { x: 16, y: -14, rotation: 38 });
       }
     });
   }
@@ -1031,6 +1074,9 @@
 
   document.querySelectorAll('.polaroid-card').forEach((card) => {
     card.addEventListener('click', () => {
+      if (window.gsap) {
+        gsap.fromTo(card, { scale: 0.94 }, { scale: 1, duration: 0.36, ease: 'back.out(2.4)', clearProps: 'scale' });
+      }
       activePolaroidSlot = Number(card.dataset.slot);
       polaroidFileInput.click();
     });
@@ -1109,8 +1155,116 @@
       showToast(`Vibe switched to ${currentVibe} ✨`);
     }
   }
+  // Knitted Bunny Console: gentle breathing + floating pastel zZz & music notes while playing
+  const sleepingBunnyImg = document.getElementById('sleepingBunnyImg');
+  const bunnyFloatLayer = document.getElementById('bunnyFloatLayer');
+  const btnConsoleDpad = document.getElementById('btnConsoleDpad');
+  const btnConsolePink = document.getElementById('btnConsolePink');
+  const btnConsoleBlue = document.getElementById('btnConsoleBlue');
+  let bunnyFloatTimer = null;
+
+  if (sleepingBunnyImg && window.gsap) {
+    gsap.to(sleepingBunnyImg, {
+      scaleY: 1.035,
+      scaleX: 0.992,
+      y: -2,
+      duration: 2.2,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut'
+    });
+  }
+
+  function spawnBunnyFloat() {
+    if (!bunnyFloatLayer || !window.gsap) return;
+    const glyphs = ['z', 'Z', '♪', '♫', 'zZz'];
+    const colors = ['#ff6fb0', '#5caeff', '#b17dff', '#ff9ec9', '#4dc4b8'];
+    const item = document.createElement('span');
+    item.className = 'bunny-float-item';
+    item.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+    item.style.left = `${22 + Math.random() * 58}%`;
+    item.style.bottom = `${38 + Math.random() * 20}%`;
+    item.style.color = colors[Math.floor(Math.random() * colors.length)];
+    item.style.fontSize = item.textContent === 'zZz' ? '9px' : `${9 + Math.floor(Math.random() * 5)}px`;
+    bunnyFloatLayer.appendChild(item);
+
+    gsap.fromTo(
+      item,
+      { y: 0, x: 0, opacity: 0, scale: 0.65 },
+      {
+        y: -(28 + Math.random() * 14),
+        x: (Math.random() - 0.5) * 16,
+        opacity: 0.95,
+        scale: 1.05,
+        duration: 1.5 + Math.random() * 0.5,
+        ease: 'power1.out',
+        onComplete: () => {
+          gsap.to(item, { opacity: 0, y: '-=8', duration: 0.35, onComplete: () => item.remove() });
+        }
+      }
+    );
+  }
+
+  function startBunnyFloats() {
+    if (bunnyFloatTimer) return;
+    spawnBunnyFloat();
+    bunnyFloatTimer = setInterval(() => {
+      if (isPlaying) spawnBunnyFloat();
+    }, 850);
+  }
+
+  function stopBunnyFloats() {
+    if (bunnyFloatTimer) {
+      clearInterval(bunnyFloatTimer);
+      bunnyFloatTimer = null;
+    }
+  }
+
+  function bounceConsoleBtn(btnEl, isBlue) {
+    if (!btnEl || !window.gsap) return;
+    gsap.fromTo(
+      btnEl,
+      { scale: 0.84, y: 2 },
+      { scale: 1, y: 0, duration: 0.32, ease: 'back.out(2.6)' }
+    );
+    gsap.fromTo(
+      handheldWidget,
+      { scale: 0.96, rotation: isBlue ? 1.5 : -1.5 },
+      { scale: 1, rotation: 0, duration: 0.36, ease: 'back.out(2.2)' }
+    );
+  }
+
+  if (btnConsoleDpad) {
+    btnConsoleDpad.addEventListener('click', (e) => {
+      e.stopPropagation();
+      bounceConsoleBtn(btnConsoleDpad, false);
+      applyVibe(VIBES[(VIBES.indexOf(currentVibe) + 1) % VIBES.length], true);
+    });
+  }
+  if (btnConsolePink) {
+    btnConsolePink.addEventListener('click', (e) => {
+      e.stopPropagation();
+      bounceConsoleBtn(btnConsolePink, false);
+      applyVibe(VIBES[(VIBES.indexOf(currentVibe) + 1) % VIBES.length], true);
+    });
+  }
+  if (btnConsoleBlue) {
+    btnConsoleBlue.addEventListener('click', (e) => {
+      e.stopPropagation();
+      bounceConsoleBtn(btnConsoleBlue, true);
+      spawnBunnyFloat();
+      applyVibe(VIBES[(VIBES.indexOf(currentVibe) + 1) % VIBES.length], true);
+    });
+  }
+
   handheldWidget.addEventListener('click', () => {
     applyVibe(VIBES[(VIBES.indexOf(currentVibe) + 1) % VIBES.length], true);
+  });
+  handheldWidget.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      applyVibe(VIBES[(VIBES.indexOf(currentVibe) + 1) % VIBES.length], true);
+    }
   });
 
   function updateClock() {

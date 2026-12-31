@@ -193,33 +193,27 @@
 
           <!-- Bottom Row: Cute Retro Pastel Handheld Console Card + Spin Diary Quick Card -->
           <div class="desk-bottom-row">
-            <button class="handheld-card" id="handheldWidget" type="button" aria-label="Toggle cozy ambient vibe">
-              <div class="handheld-body">
-                <div class="handheld-screen">
+            <div class="handheld-card" id="handheldWidget" role="button" tabindex="0" aria-label="Toggle cozy ambient vibe">
+              <div class="handheld-console">
+                <!-- Soft pastel sky + sleeping bunny layered behind the transparent screen cutout -->
+                <div class="handheld-screen-cutout">
                   <div class="pixel-scene" id="pixelScene">
                     <span class="pixel-cloud c1"></span>
                     <span class="pixel-cloud c2"></span>
-                    <span class="pixel-heart" id="pixelHeart">♥</span>
-                    <span class="pixel-note" id="pixelNote">♪</span>
+                    <div class="bunny-float-layer" id="bunnyFloatLayer" aria-hidden="true"></div>
+                    <img src="./1798690935923.png" alt="Sleeping bunny with headphones" class="sleeping-bunny-img" id="sleepingBunnyImg" draggable="false" />
                     <span class="pixel-label" id="vibeLabel">daydream</span>
                   </div>
                 </div>
-                <div class="handheld-controls">
-                  <span class="dpad" aria-hidden="true">
-                    <span class="dpad-h"></span>
-                    <span class="dpad-v"></span>
-                  </span>
-                  <span class="ab-btns" aria-hidden="true">
-                    <span class="ab-dot ab-pink"></span>
-                    <span class="ab-dot ab-blue"></span>
-                  </span>
-                </div>
-                <div class="handheld-speakers" aria-hidden="true">
-                  <span></span><span></span><span></span>
-                </div>
+                <!-- Transparent knitted Game Boy console shell PNG -->
+                <img src="./1798658303867.png" alt="Knitted pastel handheld console" class="handheld-console-img" draggable="false" />
+                <!-- Invisible clickable hotspots over the D-pad and pink/blue buttons -->
+                <button class="console-hotspot hotspot-dpad" id="btnConsoleDpad" type="button" aria-label="D-pad vibe button"></button>
+                <button class="console-hotspot hotspot-pink" id="btnConsolePink" type="button" aria-label="Pink button"></button>
+                <button class="console-hotspot hotspot-blue" id="btnConsoleBlue" type="button" aria-label="Blue button"></button>
               </div>
               <span class="handheld-caption">tap for vibe</span>
-            </button>
+            </div>
 
             <div class="quick-note-card" id="quickNoteCard">
               <img src="./claw-clip.png" alt="" class="claw-clip-pin clip-note" aria-hidden="true" draggable="false" />
@@ -465,8 +459,8 @@
     <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
   </div>
 
-  <!-- GSAP v3 via jsDelivr CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <!-- GSAP v3 via Cloudflare CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <!-- YouTube IFrame Player API -->
   <script src="https://www.youtube.com/iframe_api" async></script>
   <!-- Main App Logic -->
